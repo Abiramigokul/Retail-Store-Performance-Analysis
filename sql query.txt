@@ -1,0 +1,294 @@
+Retail Store Performance Analysis
+
+	This project aims to analyse retail sales data using SQL to evaluate overall business performance, customer buying patterns, product sales and store-wise revenue. The objective is to identify top-performing products and stores, understand customer purchasing behaviour, and generate meaningful business insights that support better decision-making and improve retail performance.
+
+
+1. Display all records from the DIM_STORE table.
+        select * from dim_store;
+
+2. Display the product name, category and unit price of all products where the unit price is greater than 100.
+        select product_name,
+               category,
+               UNIT_PRICE price from dim_product
+        where UNIT_PRICE > 100;
+
+3. Display the top 5 customers based on their total purchase amount.
+        select
+            F.CUSTOMER_ID,
+            C.CUSTOMER_NAME,
+            SUM(F.TOTAL_AMOUNT) AS TOTAL_PURCHASE
+        FROM FACT_SALES F
+        JOIN DIM_CUSTOMER C
+        ON F.CUSTOMER_ID = C.CUSTOMER_ID
+        GROUP BY
+          F.CUSTOMER_ID,
+          C.CUSTOMER_NAME
+        ORDER BY TOTAL_PURCHASE DESC
+        LIMIT 5;
+
+4. Display sales records starting from the 6th record and show the next 5 records.
+       select * from fact_sales
+       order by sales_id Asc
+       limit 5 offset 5;
+
+5. Find all products whose unit price is between 50 and 150.
+     select * from dim_product 
+     where unit_price between 50 and 150;
+
+6. Display customers whose names start with the letter 'A' and whose age is greater than 25.
+    select * from dim_customer
+    where customer_name like 'A%'
+    and age > 25;
+
+7. Display all product names in uppercase and all categories in lowercase.
+     select uppercase(PRODUCT_NAME),
+            lowercase(category)
+     from dim_product;
+
+8. Find the products whose product names contain more than 5 characters.
+    select * from dim_product
+    where length(product_name) > 5;
+
+9. Display the first 3 characters of each customer name.
+    select substring(CUSTOMER_NAME,1,3)
+    from dim_customer;
+
+10. Display the city names from DIM_STORE and DIM_CUSTOMER without repeating duplicate city names.
+    select city from dim_store
+     union
+    select city from dim_customer;
+
+11. Display all city names from both tables, including duplicate values.
+    select city from dim_store
+    union all
+    select city from dim_customer;
+
+12. Display each store name along with its city and total sales amount.
+    select s.store_name,
+           s.city,
+           sum(f.total_amount) as total_sales
+    from dim_store s
+    join fact_sales f
+    on s.store_id = f.store_id
+    group by store_name,city;
+
+13. Display product name, category, quantity sold and total sales amount.
+    select p.product_name,
+           p.category,
+           sum(f.quantity) as qunatity_sold,
+           sum(f.total_amount) as total_sales
+    from dim_product p
+    join fact_sales f
+    on p.product_id = f.product_id
+    group by product_name, category;
+
+14. Display customer name, product name, store name and total amount for every sales transaction.
+    select c.Customer_name,
+           p.Product_name,
+           s.STORE_NAME,
+           f.total_amount
+    from fact_sales f
+    join dim_customer c
+    on f.customer_id = c.customer_id
+    join dim_product p
+    on f.PRODUCT_ID = p.PRODUCT_ID
+    join dim_store s
+    on f.store_id = s.store_id;
+
+15. Display customer name, product name, store city, transaction date and total amount by connecting all five tables.
+    select c.CUSTOMER_NAME,
+           p.product_name,
+           s.city,
+           d.full_date,
+           f.total_amount 
+    from fact_sales f
+    join dim_customer c
+    on f.CUSTOMER_ID = c.CUSTOMER_ID
+    join dim_product p
+    on f.PRODUCT_ID = p.PRODUCT_ID
+    join dim_store s
+    on f.store_id = s.store_id
+    join dim_date d
+    on f.date_id = d.Date_id;
+    
+    
+  16. Find products whose unit price is greater than the average unit price of all products.
+    select * from fact_sales 
+    where unit_price > (
+    select avg(unit_price) 
+    from fact_sales
+    )
+
+17. Find customers who have made purchases with a total transaction amount greater than the average transaction amount.
+    with customers as(
+        select c.customer_name,
+               c.customer_id,
+               sum(f.total_amount) as total_transaction
+         from fact_sales f
+         join dim_customer c
+         on f.customer_id = c.customer_id
+         group by c.customer_name,c.customer_id
+         )
+
+     select * from customers
+     where total_transaction > 
+     (select avg(total_amount)from fact_sales);
+
+18. Find stores whose total sales are greater than the average sales amount per store.
+    with stores_details as(
+        select s.store_id,
+               s.store_name,
+               sum(f.total_amount) as total_sales
+        from fact_sales f
+        join dim_store s
+        on f.store_id = s.store_id
+        group by s.store_id,s.Store_name
+    )
+    select * from stores_details
+    where total_sales > 
+    (select avg(total_sales) 
+    from stores_details)
+
+19. Display the store name and total revenue for each store, but show only stores whose revenue is greater than ₹1,000.
+    with revenue as(
+        select s.store_name,
+               s.store_id,
+               sum(f.total_amount) as total_revenue
+        from fact_sales f
+        join dim_store s
+        on f.store_id = s.store_id
+        group by s.store_name,s.store_id
+    )
+    select * from revenue
+    where total_revenue > 1000;
+
+20. Display the total revenue generated by each product category and arrange the results from highest to lowest revenue.
+    select p.category,
+           sum(f.total_amount) as total_revenue
+    from fact_sales f
+    join dim_product p
+    on f.product_id = p.PRODUCT_ID
+    group by p.category
+    order by total_revenue desc;
+
+
+21. Display each product's name, total quantity sold and rank based on total quantity sold.
+   with quantity_sold as(
+    select p.product_name,
+           p.product_id,
+           sum(f.quantity) as total_quantity
+    from fact_sales f
+    join dim_product p
+    on f.product_id = p.product_id
+    group by p.product_name,p.product_id)
+    
+    select product_name,
+           product_id,
+           total_quantity,
+    rank () over (order by total_quantity desc) as product_rank
+    from quantity_sold;
+
+22.Display each product's name, total revenue generated and dense rank based on total revenue. Show the highest revenue product first.
+    select product_id,
+           product_name,
+           total_revenue,
+           dense_rank() over (order by total_revenue desc) as product_revenue
+    from(
+      select p.product_id,
+             p.product_name,
+             sum(f.total_amount) as total_revenue
+      from fact_sales f
+      join dim_product p
+      on f.product_id = p.product_id
+      group by p.product_id,p.product_name
+    ) 
+    order by total_revenue desc
+
+23. Display products whose price is less than the maximum product price.
+    select p.PRODUCT_NAME,
+           p.product_id,
+           p.unit_price
+    from dim_product p
+    where p.unit_price < 
+    (select max(p2.unit_price) 
+    from dim_product p2)
+
+24. Display products with row numbers based on highest product price.
+    select product_id,
+           product_name,
+           row_number() over (order by unit_price desc) as rn
+    from dim_product;
+
+25.Display the customer name, product name, product category, store name, transaction date and total amount for all sales transactions.Show only transactions where the total amount is greater than ₹500 and arrange the results from highest to lowest total amount.
+
+  with cte as 
+  (select  c.customer_name,
+           c.customer_id,
+           p.product_name,
+           p.Product_id,
+           p.category,
+           s.store_name,
+           d.full_date,
+           sum(f.total_amount) as total_transaction 
+    from fact_sales f 
+    join dim_customer c
+    on f.customer_id = c.CUSTOMER_ID
+    join dim_product p
+    on f.product_id = p.PRODUCT_ID
+    join dim_store s
+    on f.store_id = s.STORE_ID
+    join dim_date d
+    on f.date_id = d.DATE_ID
+    group by c.customer_id,
+            c.customer_name,
+           p.product_name,
+           p.Product_id,
+           p.category,
+           s.store_name,
+           d.full_date)
+           
+    select customer_name,
+           product_name,
+           category,
+           store_name,
+           full_date,
+           total_transaction 
+    from cte
+    where total_transaction > 500
+    order by total_transaction desc
+
+Retail Store Performance Analysis – KPIs
+
+1. Total Revenue
+    Select SUM(TOTAL_AMOUNT) AS TOTAL_REVENUE
+    from FACT_SALES;
+
+2. Total Transactions
+    select COUNT(SALES_ID) AS TOTAL_TRANSACTIONS
+    from FACT_SALES;
+
+3. Average Order Value
+    select AVG(TOTAL_AMOUNT) AS AVERAGE_ORDER_VALUE
+    from FACT_SALES;
+
+4. Top-Selling Product
+    select P.PRODUCT_NAME,
+       SUM(F.QUANTITY) AS TOTAL_QUANTITY
+    from FACT_SALES F
+    join DIM_PRODUCT P
+    on F.PRODUCT_ID = P.PRODUCT_ID
+    group by P.PRODUCT_NAME
+    order by TOTAL_QUANTITY DESC
+    limit 1;
+
+5. Store-wise Revenue
+ select S.STORE_NAME,
+       sum(F.TOTAL_AMOUNT) AS TOTAL_REVENUE
+ from FACT_SALES F
+ join DIM_STORE S
+ on F.STORE_ID = S.STORE_ID
+ group by S.STORE_NAME
+ order by TOTAL_REVENUE DESC;
+
+
+
