@@ -1,0 +1,187 @@
+
+
+CREATE DATABASE RETAIL_ANALYTICS;
+
+CREATE SCHEMA RETAIL_ANALYTICS.PROJECT;
+
+USE DATABASE RETAIL_ANALYTICS;
+
+USE SCHEMA PROJECT;
+
+USE WAREHOUSE SNOWFLAKE_LEARNING_WH;
+
+
+1. DIM_STORE
+CREATE TABLE DIM_STORE (
+    STORE_ID INT PRIMARY KEY,
+    STORE_NAME VARCHAR(100),
+    CITY VARCHAR(50),
+    STATE VARCHAR(50),
+    STORE_TYPE VARCHAR(50),
+    COUNTRY VARCHAR(100)
+);
+
+
+2. DIM_PRODUCT
+CREATE TABLE DIM_PRODUCT (
+    PRODUCT_ID INT PRIMARY KEY,
+    PRODUCT_NAME VARCHAR(100),
+    CATEGORY VARCHAR(50),
+    BRAND VARCHAR(50),
+    UNIT_PRICE DECIMAL(10,2)
+);
+
+
+3. DIM_CUSTOMER
+CREATE TABLE DIM_CUSTOMER (
+    CUSTOMER_ID INT PRIMARY KEY,
+    CUSTOMER_NAME VARCHAR(100),
+    GENDER VARCHAR(20),
+    AGE INT,
+    CITY VARCHAR(50)
+);
+
+
+4. DIM_DATE
+CREATE TABLE DIM_DATE (
+    DATE_ID INT PRIMARY KEY,
+    FULL_DATE DATE,
+    DAY INT,
+    MONTH INT,
+    MONTH_NAME VARCHAR(30),
+    QUARTER INT,
+    YEAR INT
+);
+
+
+Create fact table
+5.FACT_SALES
+    
+CREATE TABLE FACT_SALES (
+    SALES_ID INT PRIMARY KEY,
+    STORE_ID INT,
+    PRODUCT_ID INT,
+    CUSTOMER_ID INT,
+    DATE_ID INT,
+    QUANTITY INT,
+    UNIT_PRICE DECIMAL(10,2),
+    DISCOUNT DECIMAL(10,2),
+    TOTAL_AMOUNT DECIMAL(10,2)
+);
+
+1. Insert data into DIM_STORE
+INSERT INTO DIM_STORE
+(STORE_ID, STORE_NAME, CITY, STATE, STORE_TYPE, COUNTRY)
+VALUES
+(1, 'Reliance Smart', 'Chennai', 'Tamil Nadu', 'Supermarket', 'India'),
+(2, 'DMart', 'Bangalore', 'Karnataka', 'Hypermarket', 'India'),
+(3, 'More Supermarket', 'Hyderabad', 'Telangana', 'Supermarket', 'India'),
+(4, 'Big Bazaar', 'Coimbatore', 'Tamil Nadu', 'Hypermarket', 'India'),
+(5, 'Spencer', 'Mumbai', 'Maharashtra', 'Supermarket', 'India'),
+(6, 'Reliance Smart', 'Madurai', 'Tamil Nadu', 'Supermarket', 'India'),
+(7, 'DMart', 'Pune', 'Maharashtra', 'Hypermarket', 'India'),
+(8, 'More Supermarket', 'Kochi', 'Kerala', 'Supermarket', 'India'),
+(9, 'Spencer', 'Trichy', 'Tamil Nadu', 'Supermarket', 'India'),
+(10, 'DMart', 'Delhi', 'Delhi', 'Hypermarket', 'India');
+
+
+2. Insert data into DIM_PRODUCT
+INSERT INTO DIM_PRODUCT
+(PRODUCT_ID, PRODUCT_NAME, CATEGORY, BRAND, UNIT_PRICE)
+VALUES
+(101, 'Rice', 'Grocery', 'India Gate', 120.00),
+(102, 'Wheat Flour', 'Grocery', 'Aashirvaad', 65.00),
+(103, 'Milk', 'Dairy', 'Amul', 30.00),
+(104, 'Cheese', 'Dairy', 'Britannia', 100.00),
+(105, 'Shampoo', 'Personal Care', 'Dove', 180.00),
+(106, 'Soap', 'Personal Care', 'Lux', 45.00),
+(107, 'Biscuits', 'Snacks', 'Britannia', 20.00),
+(108, 'Chips', 'Snacks', 'Lays', 30.00),
+(109, 'Cooking Oil', 'Grocery', 'Fortune', 150.00),
+(110, 'Juice', 'Beverages', 'Real', 90.00);
+
+
+3. Insert data into DIM_CUSTOMER
+INSERT INTO DIM_CUSTOMER
+(CUSTOMER_ID, CUSTOMER_NAME, GENDER, AGE, CITY)
+VALUES
+(201, 'Arun', 'Male', 25, 'Chennai'),
+(202, 'Priya', 'Female', 28, 'Bangalore'),
+(203, 'Karthik', 'Male', 32, 'Hyderabad'),
+(204, 'Divya', 'Female', 24, 'Coimbatore'),
+(205, 'Rahul', 'Male', 35, 'Mumbai'),
+(206, 'Sneha', 'Female', 29, 'Madurai'),
+(207, 'Vijay', 'Male', 40, 'Pune'),
+(208, 'Meena', 'Female', 31, 'Kochi'),
+(209, 'Ajay', 'Male', 27, 'Trichy'),
+(210, 'Anitha', 'Female', 36, 'Delhi');
+
+
+4. Insert data into DIM_DATE
+INSERT INTO DIM_DATE
+(DATE_ID, FULL_DATE, DAY, MONTH, MONTH_NAME, QUARTER, YEAR)
+VALUES
+(1, '2026-01-05', 5, 1, 'January', 1, 2026),
+(2, '2026-01-15', 15, 1, 'January', 1, 2026),
+(3, '2026-02-10', 10, 2, 'February', 1, 2026),
+(4, '2026-02-20', 20, 2, 'February', 1, 2026),
+(5, '2026-03-05', 5, 3, 'March', 1, 2026),
+(6, '2026-03-18', 18, 3, 'March', 1, 2026),
+(7, '2026-04-12', 12, 4, 'April', 2, 2026),
+(8, '2026-04-25', 25, 4, 'April', 2, 2026),
+(9, '2026-05-10', 10, 5, 'May', 2, 2026),
+(10, '2026-05-22', 22, 5, 'May', 2, 2026),
+(11, '2026-06-08', 8, 6, 'June', 2, 2026),
+(12, '2026-07-15', 15, 7, 'July', 3, 2026),
+(13, '2026-08-12', 12, 8, 'August', 3, 2026),
+(14, '2026-09-20', 20, 9, 'September', 3, 2026),
+(15, '2026-10-10', 10, 10, 'October', 4, 2026),
+(16, '2026-11-18', 18, 11, 'November', 4, 2026),
+(17, '2026-12-05', 5, 12, 'December', 4, 2026);
+
+
+5. Insert data into FACT_SALES
+INSERT INTO FACT_SALES
+(SALES_ID, STORE_ID, PRODUCT_ID, CUSTOMER_ID, DATE_ID,
+ QUANTITY, UNIT_PRICE, DISCOUNT, TOTAL_AMOUNT)
+VALUES
+(1001, 1, 101, 201, 1, 5, 120.00, 20.00, 580.00),
+(1002, 2, 103, 202, 2, 10, 30.00, 10.00, 290.00),
+(1003, 3, 105, 203, 3, 2, 180.00, 20.00, 340.00),
+(1004, 4, 107, 204, 4, 10, 20.00, 10.00, 190.00),
+(1005, 5, 109, 205, 5, 4, 150.00, 30.00, 570.00),
+(1006, 6, 102, 206, 6, 5, 65.00, 15.00, 310.00),
+(1007, 7, 104, 207, 7, 3, 100.00, 20.00, 280.00),
+(1008, 8, 106, 208, 8, 8, 45.00, 20.00, 340.00),
+(1009, 9, 108, 209, 9, 6, 30.00, 10.00, 170.00),
+(1010, 10, 110, 210, 10, 5, 90.00, 25.00, 425.00),
+(1011, 1, 101, 202, 11, 8, 120.00, 40.00, 920.00),
+(1012, 2, 103, 203, 12, 12, 30.00, 20.00, 340.00),
+(1013, 3, 105, 204, 13, 3, 180.00, 30.00, 510.00),
+(1014, 4, 107, 205, 14, 15, 20.00, 20.00, 280.00),
+(1015, 5, 109, 206, 15, 6, 150.00, 50.00, 850.00),
+(1016, 6, 102, 207, 16, 10, 65.00, 25.00, 625.00),
+(1017, 7, 104, 208, 17, 5, 100.00, 30.00, 470.00),
+(1018, 8, 106, 209, 12, 12, 45.00, 20.00, 520.00),
+(1019, 9, 108, 210, 13, 20, 30.00, 50.00, 550.00),
+(1020, 10, 110, 201, 14, 8, 90.00, 40.00, 680.00);
+
+
+FACT_SALES	Sales_ID, Store_ID, Product_ID, Customer_ID, Date_ID, Quantity, Sales_Amount, Profit
+DIM_STORE	Store_ID, Store_Name, City, State
+DIM_PRODUCT	Product_ID, Product_Name, Category, Brand, Unit_Price
+DIM_CUSTOMER	Customer_ID, Customer_Name, Gender, Age, City
+DIM_DATE	Date_ID, Full_Date, Month, Quarter, Year
+
+
+SELECT * FROM DIM_STORE;
+
+SELECT * FROM DIM_PRODUCT;
+
+SELECT * FROM DIM_CUSTOMER;
+
+SELECT * FROM DIM_DATE;
+
+SELECT * FROM FACT_SALES;
+
+
