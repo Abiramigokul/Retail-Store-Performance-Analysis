@@ -34,8 +34,7 @@ The project contains five tables:
 - Common Table Expressions (CTEs)
 - Window Functions
 - RANK and DENSE_RANK
-- Stored Procedures
-- User-Defined Functions (UDF)
+  
 
 ## Project Outcome
 The project demonstrates the use of SQL to analyse retail sales data and derive business insights related to revenue, products, stores, and customers.
